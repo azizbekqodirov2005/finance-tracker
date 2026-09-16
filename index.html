@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moliyaviy boshqaruv</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="assets/icons/logo.svg" alt="Logotip" class="brand-logo">
+        <span>Moliya<span class="brand-accent">Tracker</span></span>
+      </div>
+      <button class="btn btn-primary" id="openModalBtn">+ Yangi tranzaksiya</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ SUMMARY CARDS ============ -->
+    <section class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-top">
+          <span>Kirimlar</span>
+          <img src="assets/icons/up-circle-icon.svg" alt="Kirim ikonasi">
+        </div>
+        <strong class="summary-value income-color" id="totalIncome">0 so'm</strong>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-top">
+          <span>Chiqimlar</span>
+          <img src="assets/icons/down-circle-icon.svg" alt="Chiqim ikonasi">
+        </div>
+        <strong class="summary-value expense-color" id="totalExpense">0 so'm</strong>
+      </div>
+
+      <div class="summary-card summary-total" id="balanceCard">
+        <div class="summary-top">
+          <span>Umumiy balans</span>
+          <img src="assets/icons/usd-icon.svg" alt="Balans ikonasi">
+        </div>
+        <strong class="summary-value" id="totalBalance">0 so'm</strong>
+      </div>
+    </section>
+
+    <!-- ============ TRANSACTIONS ============ -->
+    <section class="transactions-section">
+      <div class="transactions-toolbar">
+        <div class="search-box">
+          <img src="assets/icons/search-icon.svg" alt="Qidiruv">
+          <input type="text" id="searchInput" placeholder="Tranzaksiyani qidirish...">
+        </div>
+
+        <div class="filter-group" id="filterGroup">
+          <button class="filter-btn active" data-filter="all">Barchasi</button>
+          <button class="filter-btn" data-filter="income">Kirim</button>
+          <button class="filter-btn" data-filter="expense">Chiqim</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Nomi</th>
+              <th>Summa</th>
+              <th>Turkum</th>
+              <th>Sana</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+        <p class="empty-state" id="emptyState" hidden>Hech qanday tranzaksiya topilmadi.</p>
+      </div>
+
+      <div class="pagination" id="pagination">
+        <button class="page-btn" id="prevPageBtn" aria-label="Oldingi sahifa">
+          <img src="assets/icons/chevron-left-icon.svg" alt="">
+        </button>
+        <span id="pageInfo">1 / 1</span>
+        <button class="page-btn" id="nextPageBtn" aria-label="Keyingi sahifa">
+          <img src="assets/icons/chevron-right-icon.svg" alt="">
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ STATISTIKA (BONUS: CHART) ============ -->
+    <section class="stats-section">
+      <h2>Statistika</h2>
+      <div class="stats-content">
+        <svg viewBox="0 0 120 120" class="donut-chart" id="donutChart" aria-hidden="true">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#33333d" stroke-width="16"></circle>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#00B37E" stroke-width="16"
+                  stroke-dasharray="0 999" stroke-dashoffset="0" id="donutIncome"
+                  transform="rotate(-90 60 60)"></circle>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#F75A68" stroke-width="16"
+                  stroke-dasharray="0 999" stroke-dashoffset="0" id="donutExpense"
+                  transform="rotate(-90 60 60)"></circle>
+        </svg>
+        <div class="stats-legend">
+          <div class="legend-row">
+            <span class="legend-dot dot-income"></span>
+            <span>Kirimlar</span>
+            <strong id="legendIncomePct">0%</strong>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot dot-expense"></span>
+            <span>Chiqimlar</span>
+            <strong id="legendExpensePct">0%</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ MODAL: YANGI TRANZAKSIYA ============ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Yangi tranzaksiya</h3>
+        <button class="modal-close" id="closeModalBtn" aria-label="Yopish">&times;</button>
+      </div>
+
+      <form id="txForm" novalidate>
+        <div class="form-group">
+          <label for="txTitle">Nomi</label>
+          <input type="text" id="txTitle" placeholder="Masalan: Ish haqi">
+          <span class="error-msg" id="titleError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="txAmount">Summa (so'm)</label>
+          <input type="number" id="txAmount" placeholder="0" min="0" step="1">
+          <span class="error-msg" id="amountError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="txCategory">Turkum</label>
+          <select id="txCategory">
+            <option value="Ish haqi">Ish haqi</option>
+            <option value="Oziq-ovqat">Oziq-ovqat</option>
+            <option value="Transport">Transport</option>
+            <option value="Kommunal">Kommunal</option>
+            <option value="O'yin-kulgi">O'yin-kulgi</option>
+            <option value="Boshqa">Boshqa</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label">Turi</span>
+          <div class="type-toggle">
+            <button type="button" class="type-btn type-income" data-type="income">
+              <img src="assets/icons/up-circle-icon.svg" alt="">
+              Kirim
+            </button>
+            <button type="button" class="type-btn type-expense" data-type="expense">
+              <img src="assets/icons/down-circle-icon.svg" alt="">
+              Chiqim
+            </button>
+          </div>
+          <span class="error-msg" id="typeError"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="styles/app.js"></script>
+</body>
+</html>
